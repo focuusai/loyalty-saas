@@ -164,7 +164,7 @@ export default function JoinForm({
               : "text-gray-500"
           }`}
         >
-          Log in — TEST
+          Log in
         </button>
       </div>
 
