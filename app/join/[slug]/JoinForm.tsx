@@ -182,22 +182,6 @@ export default function JoinForm({
           </div>
         )}
 
-        {mode === "login" && (
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Name (only if requested)
-            </label>
-
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Your full name"
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-gray-500"
-            />
-          </div>
-        )}
-
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-700">
             Email address
