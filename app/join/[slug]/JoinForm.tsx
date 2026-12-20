@@ -35,7 +35,9 @@ export default function JoinForm({
       fullName.trim() || user.user_metadata?.full_name || "";
 
     if (customerName.length < 2) {
-      setError("Please enter your full name to continue.");
+      setError(
+        "Your account does not have a name. Please contact the business."
+      );
       return;
     }
 
@@ -49,8 +51,6 @@ export default function JoinForm({
       setError(joinError.message);
       return;
     }
-
-    setMessage(`You have successfully joined ${businessName}.`);
 
     router.replace("/my-cards");
     router.refresh();
@@ -120,8 +120,12 @@ export default function JoinForm({
 
         await createMembership(data.user);
       }
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -129,6 +133,7 @@ export default function JoinForm({
 
   return (
     <div>
+      {/* Registration and login selector */}
       <div className="mb-6 grid grid-cols-2 rounded-xl bg-gray-100 p-1">
         <button
           type="button"
@@ -159,12 +164,13 @@ export default function JoinForm({
               : "text-gray-500"
           }`}
         >
-          Log in
+          Log in — TEST
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {mode === "register" && (
+        {/* FULL NAME: registration only */}
+        {mode === "register" ? (
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">
               Full name
@@ -177,11 +183,13 @@ export default function JoinForm({
               placeholder="Your full name"
               required
               minLength={2}
+              autoComplete="name"
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-gray-500"
             />
           </div>
-        )}
+        ) : null}
 
+        {/* EMAIL: registration and login */}
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-700">
             Email address
@@ -193,10 +201,12 @@ export default function JoinForm({
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
             required
+            autoComplete="email"
             className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-gray-500"
           />
         </div>
 
+        {/* PASSWORD: registration and login */}
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-700">
             Password
@@ -206,25 +216,37 @@ export default function JoinForm({
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
+            placeholder={
+              mode === "register"
+                ? "At least 8 characters"
+                : "Enter your password"
+            }
             required
-            minLength={8}
+            minLength={mode === "register" ? 8 : undefined}
+            autoComplete={
+              mode === "register"
+                ? "new-password"
+                : "current-password"
+            }
             className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-gray-500"
           />
         </div>
 
+        {/* ERROR MESSAGE */}
         {error && (
           <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
+        {/* SUCCESS MESSAGE */}
         {message && (
           <div className="rounded-xl bg-blue-50 p-3 text-sm text-blue-700">
             {message}
           </div>
         )}
 
+        {/* SUBMIT BUTTON */}
         <button
           type="submit"
           disabled={loading}
