@@ -1,26 +1,549 @@
+
 @import "tailwindcss";
 
+/* =====================================================
+   FOCUUSAI — PREMIUM BUSINESS PLATFORM
+   Visual direction: Midnight Navy / Refined Blue / Gold
+   ===================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --navy: #102844;
+  --navy-deep: #0B1D33;
+  --navy-secondary: #1C3B5E;
+  --navy-hover: #294C73;
+  --navy-light: #EAF1F8;
+
+  --background: #F3F5F8;
+  --surface: #FFFFFF;
+  --surface-soft: #F8FAFC;
+
+  --foreground: #17263A;
+  --text-secondary: #66778C;
+  --text-muted: #96A3B3;
+
+  --border: #E5EAF0;
+  --border-strong: #D8E0E9;
+
+  --gold: #C6A66B;
+  --gold-light: #F5F0E6;
+
+  --success: #16835D;
+  --danger: #C84B50;
+
+  --radius-card: 22px;
+  --radius-control: 13px;
+
+  --shadow-card:
+    0 2px 5px rgba(16, 40, 68, 0.025),
+    0 10px 30px rgba(16, 40, 68, 0.045);
+
+  --shadow-hover:
+    0 5px 12px rgba(16, 40, 68, 0.035),
+    0 18px 42px rgba(16, 40, 68, 0.085);
+
+  --shadow-floating:
+    0 15px 40px rgba(11, 29, 51, 0.15);
 }
+
+/* =====================================================
+   THEME
+   ===================================================== */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-navy: var(--navy);
+  --color-navy-secondary: var(--navy-secondary);
+  --color-navy-light: var(--navy-light);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-soft);
+  --color-accent: var(--gold);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* =====================================================
+   GLOBAL
+   ===================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse at 85% 0%,
+      rgba(41, 76, 115, 0.055),
+      transparent 38%
+    ),
+    var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #DCE7F2;
+  color: var(--navy);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.035em;
+}
+
+/* =====================================================
+   SIDEBAR
+   ===================================================== */
+
+body:has(main) aside {
+  background:
+    radial-gradient(
+      circle at 15% 0%,
+      rgba(255, 255, 255, 0.09),
+      transparent 35%
+    ),
+    linear-gradient(
+      165deg,
+      #142F4E 0%,
+      #102844 48%,
+      #0B1D33 100%
+    ) !important;
+
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 8px 0 35px rgba(11, 29, 51, 0.07);
+  padding: 30px 20px !important;
+}
+
+/* Sidebar brand */
+
+aside h1 {
+  font-size: 27px !important;
+  font-weight: 750 !important;
+  letter-spacing: -1.5px !important;
+}
+
+aside h1 span {
+  color: #D9BC85 !important;
+}
+
+aside nav {
+  gap: 7px !important;
+}
+
+aside nav button {
+  min-height: 46px;
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+  padding: 12px 14px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.005em;
+}
+
+aside nav button:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  transform: translateX(2px);
+}
+
+/* Active sidebar item */
+
+aside nav button.bg-white {
+  background: linear-gradient(135deg, #FFFFFF, #EDF2F7) !important;
+  color: #102844 !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.08) !important;
+  font-weight: 700 !important;
+}
+
+/* Business information panel */
+
+aside > div.rounded-2xl {
+  background: rgba(255, 255, 255, 0.065) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 17px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+/* Logout */
+
+aside > div > button {
+  border-radius: 13px !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  transition: all 180ms ease !important;
+}
+
+aside > div > button:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+
+main {
+  padding: 38px !important;
+}
+
+main > header {
+  padding-bottom: 25px;
+  border-bottom: 1px solid rgba(16, 40, 68, 0.075);
+}
+
+main > header h2 {
+  font-size: 32px !important;
+  font-weight: 750 !important;
+  letter-spacing: -1.2px !important;
+  color: var(--navy) !important;
+}
+
+main > header > div:last-child {
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  padding: 10px 16px !important;
+  box-shadow: 0 3px 12px rgba(16, 40, 68, 0.035) !important;
+  font-size: 12px !important;
+}
+
+/* =====================================================
+   CARDS
+   ===================================================== */
+
+main .rounded-2xl.border.bg-white,
+main .rounded-2xl.border[class*="bg-white"] {
+  border: 1px solid rgba(216, 224, 233, 0.85) !important;
+  border-radius: var(--radius-card) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+main .rounded-2xl.border.bg-white:hover,
+main .rounded-2xl.border[class*="bg-white"]:hover {
+  border-color: #CBD7E4 !important;
+}
+
+/* Clickable dashboard cards */
+
+main button.rounded-2xl {
+  border-radius: var(--radius-card) !important;
+}
+
+main button.rounded-2xl:hover {
+  box-shadow: var(--shadow-hover) !important;
+  transform: translateY(-3px);
+}
+
+/* Nested program cards */
+
+main .rounded-xl.border.bg-white {
+  border: 1px solid var(--border) !important;
+  border-radius: 17px !important;
+  box-shadow: 0 3px 12px rgba(16, 40, 68, 0.025);
+}
+
+/* Inner information panels */
+
+main .bg-\[\#F3F5F7\] {
+  background: #F3F6F9 !important;
+  border: 1px solid #EAF0F5;
+  border-radius: 15px !important;
+}
+
+/* =====================================================
+   BUTTONS
+   ===================================================== */
+
+main button.bg-\[\#142B4A\] {
+  background: linear-gradient(
+    135deg,
+    #1C3B5E 0%,
+    #102844 100%
+  ) !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-control) !important;
+  padding: 12px 19px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.005em;
+  box-shadow:
+    0 4px 10px rgba(16, 40, 68, 0.12),
+    0 1px 2px rgba(16, 40, 68, 0.08);
+}
+
+main button.bg-\[\#142B4A\]:hover {
+  background: linear-gradient(
+    135deg,
+    #294C73 0%,
+    #1C3B5E 100%
+  ) !important;
+
+  box-shadow: 0 7px 18px rgba(16, 40, 68, 0.19);
+  transform: translateY(-1px);
+}
+
+main button.border.bg-white,
+main button.border-\[\#E2E8F0\] {
+  border-radius: var(--radius-control) !important;
+}
+
+main button.border-\[\#E2E8F0\]:hover {
+  background: #EDF3F9 !important;
+  border-color: #B8C8D9 !important;
+}
+
+/* =====================================================
+   INPUTS AND FORMS
+   ===================================================== */
+
+main input,
+main textarea,
+main select {
+  min-height: 46px;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--radius-control) !important;
+  background: #FFFFFF !important;
+  color: var(--foreground) !important;
+  padding: 12px 15px !important;
+  font-size: 13px !important;
+  box-shadow: 0 1px 2px rgba(16, 40, 68, 0.02);
+}
+
+main input::placeholder,
+main textarea::placeholder {
+  color: #A0ACBA !important;
+}
+
+main input:hover,
+main textarea:hover,
+main select:hover {
+  border-color: #BAC9D8 !important;
+}
+
+main input:focus,
+main textarea:focus,
+main select:focus {
+  outline: none !important;
+  border-color: #31577F !important;
+  box-shadow: 0 0 0 4px rgba(49, 87, 127, 0.10) !important;
+}
+
+main label {
+  display: block;
+  margin-bottom: 9px !important;
+  color: #35475D !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+}
+
+/* =====================================================
+   SECTION HEADINGS
+   ===================================================== */
+
+main h3 {
+  color: var(--navy) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.55px;
+}
+
+main h4 {
+  color: var(--navy) !important;
+  font-weight: 700 !important;
+}
+
+main p {
+  line-height: 1.65;
+}
+
+/* =====================================================
+   TABLES
+   ===================================================== */
+
+main table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 620px;
+}
+
+main thead th {
+  background: #F7F9FB;
+  color: #718197 !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding-top: 15px !important;
+  padding-bottom: 15px !important;
+}
+
+main thead th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+main thead th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+main tbody td {
+  padding-top: 17px !important;
+  padding-bottom: 17px !important;
+  font-size: 12px !important;
+}
+
+main tbody tr {
+  transition: background 160ms ease;
+}
+
+main tbody tr:hover {
+  background: #F8FAFC;
+}
+
+/* =====================================================
+   STATUS BADGES
+   ===================================================== */
+
+main span.rounded-full {
+  border-radius: 999px !important;
+  padding: 6px 11px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.015em;
+}
+
+/* =====================================================
+   ALERTS
+   ===================================================== */
+
+main .border-red-200 {
+  border-radius: 15px !important;
+  box-shadow: 0 4px 15px rgba(200, 75, 80, 0.045);
+}
+
+main .border-green-200 {
+  border-radius: 15px !important;
+  box-shadow: 0 4px 15px rgba(22, 131, 93, 0.045);
+}
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
+
+main footer {
+  border-color: rgba(16, 40, 68, 0.09) !important;
+  color: #8A98A9 !important;
+  letter-spacing: 0.025em;
+}
+
+/* =====================================================
+   LOADING
+   ===================================================== */
+
+.animate-spin {
+  border-top-color: var(--navy) !important;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (min-width: 768px) {
+  body:has(main) aside {
+    width: 265px !important;
+    min-width: 265px !important;
+    padding: 32px 21px !important;
+  }
+
+  main {
+    padding: 42px 48px !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  main {
+    padding: 48px 58px !important;
+  }
+
+  main > header {
+    margin-bottom: 38px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  body:has(main) aside {
+    position: relative;
+    padding: 23px 18px !important;
+  }
+
+  aside nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px !important;
+  }
+
+  aside nav button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+  }
+
+  main {
+    padding: 23px 17px !important;
+  }
+
+  main > header {
+    align-items: flex-start;
+    padding-bottom: 19px;
+  }
+
+  main > header h2 {
+    font-size: 27px !important;
+  }
+
+  main .rounded-2xl.border.bg-white {
+    padding: 19px !important;
+  }
+
+  main button.rounded-2xl:hover {
+    transform: none;
+  }
+}
+
+/* =====================================================
+   ACCESSIBILITY
+   ===================================================== */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(49, 87, 127, 0.25);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
