@@ -15,6 +15,8 @@ type Props = {
   businessName: string;
   businessLocation: string | null;
   programs: Program[];
+  brandColor: string;
+  logoUrl: string | null;
   onBack: () => void;
   onManage: () => void;
 };
@@ -23,6 +25,8 @@ export default function InteractiveRewardsPreview({
   businessName,
   businessLocation,
   programs,
+  brandColor,
+  logoUrl,
   onBack,
   onManage,
 }: Props) {
@@ -34,9 +38,9 @@ export default function InteractiveRewardsPreview({
   );
   const [stampProgress, setStampProgress] = useState(0);
 
-  const selectedProgram = activePrograms.find(
-    (program) => program.id === selectedProgramId
-  ) ?? activePrograms[0];
+  const selectedProgram =
+    activePrograms.find((program) => program.id === selectedProgramId) ??
+    activePrograms[0];
 
   useEffect(() => {
     if (!activePrograms.some((program) => program.id === selectedProgramId)) {
@@ -57,14 +61,17 @@ export default function InteractiveRewardsPreview({
     ? stampProgress >= selectedProgram.stamps_required
     : false;
 
+  const safeBrandColor = /^#[0-9A-Fa-f]{6}$/.test(brandColor)
+    ? brandColor
+    : "#173B5E";
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">
           INTERACTIVE CUSTOMER PREVIEW
         </p>
-        <h3 className="mt-2 text-2xl font-bold">
+        <h3 className="mt-2 text-2xl font-bold text-[#1D2D40]">
           Your loyalty experience
         </h3>
         <p className="mt-2 text-sm text-gray-500">
@@ -75,9 +82,9 @@ export default function InteractiveRewardsPreview({
         </p>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm space-y-5">
+      <div className="rounded-2xl border border-[#E6E8EB] bg-white p-5 shadow-sm space-y-5">
         <div>
-          <label className="mb-2 block text-sm font-medium">
+          <label className="mb-2 block text-sm font-medium text-[#1D2D40]">
             Sample customer name
           </label>
           <input
@@ -90,7 +97,7 @@ export default function InteractiveRewardsPreview({
 
         {activePrograms.length > 0 && (
           <div>
-            <label className="mb-2 block text-sm font-medium">
+            <label className="mb-2 block text-sm font-medium text-[#1D2D40]">
               Loyalty program
             </label>
             <select
@@ -113,7 +120,7 @@ export default function InteractiveRewardsPreview({
         {selectedProgram && (
           <div>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <label className="text-sm font-medium">
+              <label className="text-sm font-medium text-[#1D2D40]">
                 Simulate stamp progress
               </label>
               <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold tabular-nums">
@@ -128,7 +135,8 @@ export default function InteractiveRewardsPreview({
               step="1"
               value={stampProgress}
               onChange={(e) => setStampProgress(Number(e.target.value))}
-              className="w-full cursor-pointer accent-gray-900"
+              className="w-full cursor-pointer"
+              style={{ accentColor: safeBrandColor }}
             />
 
             <div className="mt-2 flex justify-between text-xs text-gray-400">
@@ -170,34 +178,41 @@ export default function InteractiveRewardsPreview({
       </div>
 
       <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
+        <div
+          className="px-6 py-8 text-center text-white"
+          style={{ backgroundColor: safeBrandColor }}
+        >
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt={`${businessName} logo`}
+              className="mx-auto h-16 w-16 rounded-2xl border border-white/30 bg-white object-contain p-1 shadow-sm"
+            />
+          ) : (
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/30 bg-white/10 text-2xl">
+              {businessName.trim().charAt(0).toUpperCase() || "◇"}
+            </div>
+          )}
 
-        <div className="bg-gray-900 px-6 py-8 text-center text-white">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-2xl">
-            ◇
-          </div>
+          <h3 className="mt-4 text-2xl font-bold">{businessName}</h3>
 
-          <h3 className="mt-4 text-2xl font-bold">
-            {businessName}
-          </h3>
-
-          <p className="mt-2 text-sm text-gray-300">
+          <p className="mt-2 text-sm text-white/80">
             Your loyalty rewards
           </p>
 
           {businessLocation && (
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-white/70">
               {businessLocation}
             </p>
           )}
         </div>
 
         <div className="space-y-5 p-5 sm:p-7">
-
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
               CUSTOMER LOYALTY CARD
             </p>
-            <h4 className="mt-2 text-xl font-bold">
+            <h4 className="mt-2 text-xl font-bold text-[#1D2D40]">
               {customerName.trim() || "Customer Name"}
             </h4>
           </div>
@@ -213,23 +228,38 @@ export default function InteractiveRewardsPreview({
             </div>
           ) : (
             <div className="overflow-hidden rounded-2xl border border-gray-200">
-
-              <div className="bg-gray-50 p-5">
+              <div
+                className="p-5 text-white"
+                style={{ backgroundColor: safeBrandColor }}
+              >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                      {businessName}
-                    </p>
-                    <h4 className="mt-2 text-lg font-bold">
-                      {selectedProgram.name}
-                    </h4>
-                    <p className="mt-1 text-sm text-gray-500">
-                      {selectedProgram.reward_name}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    {logoUrl && (
+                      <img
+                        src={logoUrl}
+                        alt=""
+                        className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1"
+                      />
+                    )}
+
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold uppercase tracking-wider text-white/75">
+                        {businessName}
+                      </p>
+                      <h4 className="mt-2 text-lg font-bold">
+                        {selectedProgram.name}
+                      </h4>
+                      <p className="mt-1 text-sm text-white/80">
+                        {selectedProgram.reward_name}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="rounded-xl bg-white px-3 py-2 text-center shadow-sm">
-                    <p className="text-xl font-bold">
+                  <div className="shrink-0 rounded-xl bg-white px-3 py-2 text-center shadow-sm">
+                    <p
+                      className="text-xl font-bold"
+                      style={{ color: safeBrandColor }}
+                    >
                       {selectedProgram.stamps_required}
                     </p>
                     <p className="text-[10px] uppercase tracking-wide text-gray-400">
@@ -260,11 +290,21 @@ export default function InteractiveRewardsPreview({
                       return (
                         <div
                           key={index}
-                          className={`flex aspect-square items-center justify-center rounded-full border-2 text-sm transition ${
+                          className="flex aspect-square items-center justify-center rounded-full border-2 text-sm transition"
+                          style={
                             collected
-                              ? "border-gray-900 bg-gray-900 text-white"
-                              : "border-dashed border-gray-300 bg-gray-50 text-gray-400"
-                          }`}
+                              ? {
+                                  borderColor: safeBrandColor,
+                                  backgroundColor: safeBrandColor,
+                                  color: "#FFFFFF",
+                                }
+                              : {
+                                  borderColor: "#D1D5DB",
+                                  borderStyle: "dashed",
+                                  backgroundColor: "#F9FAFB",
+                                  color: "#9CA3AF",
+                                }
+                          }
                         >
                           {collected ? "✓" : "◇"}
                         </div>
@@ -278,7 +318,7 @@ export default function InteractiveRewardsPreview({
                     <p className="text-sm text-gray-500">
                       {stampProgress} of {selectedProgram.stamps_required} stamps
                     </p>
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-right text-sm font-semibold text-[#1D2D40]">
                       {selectedProgram.reward_name}
                     </p>
                   </div>
@@ -293,8 +333,15 @@ export default function InteractiveRewardsPreview({
                       </p>
                     </div>
                   ) : (
-                    <div className="mt-5 rounded-xl bg-gray-50 p-4 text-center">
-                      <p className="text-sm font-medium text-gray-700">
+                    <div className="mt-5 rounded-xl p-4 text-center"
+                      style={{
+                        backgroundColor: `${safeBrandColor}12`,
+                      }}
+                    >
+                      <p
+                        className="text-sm font-medium"
+                        style={{ color: safeBrandColor }}
+                      >
                         Keep collecting stamps!
                       </p>
                       <p className="mt-1 text-xs text-gray-500">
@@ -306,12 +353,11 @@ export default function InteractiveRewardsPreview({
               </div>
             </div>
           )}
-
         </div>
       </div>
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5">
-        <h4 className="font-semibold">About this preview</h4>
+        <h4 className="font-semibold text-[#1D2D40]">About this preview</h4>
         <p className="mt-2 text-sm leading-6 text-gray-500">
           This is a simulated customer experience. The name and stamp progress
           are temporary preview values. They are not saved and do not affect
@@ -328,7 +374,8 @@ export default function InteractiveRewardsPreview({
         </button>
         <button
           onClick={onManage}
-          className="rounded-xl bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-700"
+          className="rounded-xl px-4 py-3 text-sm font-medium text-white transition"
+          style={{ backgroundColor: safeBrandColor }}
         >
           Manage programs
         </button>

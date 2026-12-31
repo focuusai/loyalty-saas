@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +15,15 @@ type LoyaltyCard = {
   stamps_required: number;
   reward_name: string;
   current_stamps: number;
+  brand_color: string | null;
+  logo_url: string | null;
 };
+
+function getSafeBrandColor(color: string | null) {
+  return color && /^#[0-9A-Fa-f]{6}$/.test(color)
+    ? color
+    : "#173B5E";
+}
 
 export default function MyCardsPage() {
   const router = useRouter();
@@ -26,6 +33,7 @@ export default function MyCardsPage() {
   const [customerName, setCustomerName] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [removingCardId, setRemovingCardId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
@@ -50,7 +58,7 @@ export default function MyCardsPage() {
       }
 
       const { data, error: cardsError } = await supabase.rpc(
-        "get_my_loyalty_cards"
+        "get_my_loyalty_cards_branded"
       );
 
       if (cardsError) {
@@ -61,10 +69,11 @@ export default function MyCardsPage() {
       const customerCards = (data || []) as LoyaltyCard[];
 
       setCards(customerCards);
-
-      if (customerCards.length > 0) {
-        setCustomerName(customerCards[0].customer_name);
-      }
+      setCustomerName(
+        customerCards.length > 0
+          ? customerCards[0].customer_name
+          : ""
+      );
 
       setLastUpdated(new Date());
     } catch {
@@ -79,6 +88,37 @@ export default function MyCardsPage() {
     loadCards();
   }, [loadCards]);
 
+  async function handleRemoveCard(card: LoyaltyCard) {
+    const confirmed = window.confirm(
+      `Remove ${card.program_name} from your loyalty cards at ${card.business_name}?\n\nYour stamps and transaction history will be preserved.`
+    );
+
+    if (!confirmed) return;
+
+    setRemovingCardId(card.program_id);
+    setError("");
+
+    try {
+      const { error: removeError } = await supabase.rpc(
+        "hide_my_loyalty_card",
+        {
+          p_program_id: card.program_id,
+        }
+      );
+
+      if (removeError) {
+        setError(removeError.message);
+        return;
+      }
+
+      await loadCards(true);
+    } catch {
+      setError("Could not remove this loyalty card. Please try again.");
+    } finally {
+      setRemovingCardId(null);
+    }
+  }
+
   async function handleLogout() {
     await supabase.auth.signOut();
     router.replace("/login");
@@ -86,16 +126,17 @@ export default function MyCardsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f7f5] text-gray-900">
-      <header className="border-b border-gray-200 bg-white">
+    <main className="min-h-screen bg-[#F5F4F0] text-[#1D2D40]">
+
+      <header className="border-b border-[#E6E8EB] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <div className="text-2xl font-semibold tracking-tight">
-            loyalty<span className="text-gray-400">.</span>
+          <div className="text-2xl font-semibold tracking-tight text-[#173B5E]">
+            focuusai<span className="text-[#C9A96E]">.</span>
           </div>
 
           <button
             onClick={handleLogout}
-            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium transition hover:bg-gray-100"
+            className="rounded-xl border border-[#E6E8EB] px-4 py-2 text-sm font-medium transition hover:bg-[#F5F4F0]"
           >
             Log out
           </button>
@@ -103,24 +144,25 @@ export default function MyCardsPage() {
       </header>
 
       <div className="mx-auto max-w-5xl px-6 py-10">
+
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-gray-500">
-              CUSTOMER ACCOUNT
+            <p className="text-sm font-medium uppercase tracking-[0.16em] text-[#6D7C8D]">
+              Customer account
             </p>
 
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#173B5E]">
               My loyalty cards
             </h1>
 
             {customerName && (
-              <p className="mt-2 text-gray-500">
+              <p className="mt-2 text-[#6D7C8D]">
                 Welcome, {customerName}.
               </p>
             )}
 
             {lastUpdated && (
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-[#6D7C8D]">
                 Last updated: {lastUpdated.toLocaleTimeString()}
               </p>
             )}
@@ -128,161 +170,245 @@ export default function MyCardsPage() {
 
           <button
             onClick={() => loadCards(true)}
-            disabled={loading || refreshing}
-            className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium transition hover:bg-gray-100 disabled:opacity-50"
+            disabled={loading || refreshing || removingCardId !== null}
+            className="flex items-center gap-2 rounded-xl border border-[#E6E8EB] bg-white px-4 py-3 text-sm font-medium text-[#173B5E] transition hover:bg-[#F5F4F0] disabled:opacity-50"
           >
             <span className={refreshing ? "animate-spin" : ""}>↻</span>
             {refreshing ? "Refreshing..." : "Refresh cards"}
           </button>
         </div>
 
-        <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-5">
-          <p className="font-semibold">Want to collect more stamps?</p>
-          <p className="mt-1 text-sm leading-6 text-gray-500">
+        <div className="mb-8 rounded-2xl border border-[#E6E8EB] bg-white p-5 shadow-sm">
+          <p className="font-semibold text-[#173B5E]">
+            Want to collect more stamps?
+          </p>
+
+          <p className="mt-1 text-sm leading-6 text-[#6D7C8D]">
             Visit a participating business and scan its loyalty QR code
             to join its rewards program.
           </p>
         </div>
 
+        {!loading && error && (
+          <div className="mb-6 rounded-2xl border border-red-200 bg-white p-5">
+            <p className="font-medium text-red-600">
+              Something went wrong.
+            </p>
+
+            <p className="mt-2 text-sm text-[#6D7C8D]">
+              {error}
+            </p>
+          </div>
+        )}
+
         {loading && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
-            <p className="text-sm text-gray-500">
+          <div className="rounded-2xl border border-[#E6E8EB] bg-white p-8 text-center">
+            <p className="text-sm text-[#6D7C8D]">
               Loading your loyalty cards...
             </p>
           </div>
         )}
 
-        {!loading && error && (
-          <div className="rounded-2xl border border-red-200 bg-white p-6">
-            <p className="font-medium text-red-600">
-              Could not load your loyalty cards.
-            </p>
-
-            <p className="mt-2 text-sm text-gray-500">{error}</p>
-
-            <button
-              onClick={() => loadCards(true)}
-              className="mt-4 rounded-xl bg-gray-900 px-4 py-3 text-sm font-medium text-white hover:bg-gray-700"
-            >
-              Try again
-            </button>
-          </div>
-        )}
-
         {!loading && !error && cards.length === 0 && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
-            <div className="text-4xl">◇</div>
+          <div className="rounded-2xl border border-[#E6E8EB] bg-white p-10 text-center">
+            <div className="text-4xl text-[#C9A96E]">◇</div>
 
-            <h2 className="mt-4 text-xl font-semibold">
+            <h2 className="mt-4 text-xl font-semibold text-[#173B5E]">
               No loyalty cards yet
             </h2>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
-              Your loyalty cards will appear here after you create
-              an account and join a participating business.
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6D7C8D]">
+              Your loyalty cards will appear here after you join a participating business.
             </p>
           </div>
         )}
 
-        {!loading && !error && cards.length > 0 && (
-          <div className="grid gap-5 md:grid-cols-2">
+        {!loading && cards.length > 0 && (
+          <div className="grid gap-6 md:grid-cols-2">
+
             {cards.map((card) => {
+              const brandColor = getSafeBrandColor(card.brand_color);
               const stamps = Math.max(0, card.current_stamps);
-              const required = card.stamps_required;
+              const required = Math.max(1, card.stamps_required);
               const progress = Math.min(100, (stamps / required) * 100);
               const rewardReady = stamps >= required;
               const remaining = Math.max(0, required - stamps);
+              const isRemoving = removingCardId === card.program_id;
 
               return (
                 <section
                   key={`${card.customer_id}-${card.program_id}`}
-                  className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
+                  className="overflow-hidden rounded-[24px] border border-[#E6E8EB] bg-white shadow-lg shadow-[#173B5E]/5"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                        {card.business_name}
-                      </p>
 
-                      <h2 className="mt-2 text-xl font-semibold">
-                        {card.program_name}
-                      </h2>
+                  <div
+                    className="relative overflow-hidden px-6 py-6 text-white"
+                    style={{ backgroundColor: brandColor }}
+                  >
+                    <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border border-white/10" />
+                    <div className="absolute -right-4 -top-4 h-28 w-28 rounded-full border border-white/10" />
 
-                      <p className="mt-1 text-sm text-gray-500">
-                        Reward: {card.reward_name}
-                      </p>
+                    <div className="relative flex items-center gap-4">
+
+                      {card.logo_url ? (
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-2 shadow-md">
+                          <img
+                            src={card.logo_url}
+                            alt={`${card.business_name} logo`}
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/10 text-2xl font-semibold">
+                          {card.business_name.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/65">
+                          Loyalty membership
+                        </p>
+
+                        <h2 className="mt-1 truncate text-xl font-semibold">
+                          {card.business_name}
+                        </h2>
+
+                        <p className="mt-1 text-sm text-white/75">
+                          {card.program_name}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="rounded-xl bg-gray-100 px-3 py-2 text-sm font-semibold">
-                      {stamps}/{required}
+                    <div className="relative mt-7 flex items-end justify-between gap-3">
+                      <div>
+                        <p className="text-xs uppercase tracking-wider text-white/65">
+                          Your reward
+                        </p>
+
+                        <p className="mt-1 text-lg font-semibold">
+                          {card.reward_name}
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-right backdrop-blur-sm">
+                        <p className="text-2xl font-bold tabular-nums">
+                          {stamps}/{required}
+                        </p>
+
+                        <p className="text-[10px] uppercase tracking-wider text-white/70">
+                          Stamps
+                        </p>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-7">
+                  <div className="p-6">
+
                     <div className="mb-3 flex items-center justify-between">
-                      <p className="text-sm font-medium text-gray-600">
+                      <p className="text-sm font-medium text-[#6D7C8D]">
                         Stamp progress
                       </p>
 
-                      <p className="text-sm font-semibold">
+                      <p className="text-sm font-semibold text-[#1D2D40]">
                         {Math.round(progress)}%
                       </p>
                     </div>
 
-                    <div className="h-3 overflow-hidden rounded-full bg-gray-100">
+                    <div className="h-3 overflow-hidden rounded-full bg-[#E6E8EB]">
                       <div
-                        className="h-full rounded-full bg-gray-900 transition-all"
-                        style={{ width: `${progress}%` }}
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${progress}%`,
+                          backgroundColor: brandColor,
+                        }}
                       />
                     </div>
-                  </div>
 
-                  <div className="mt-6 grid grid-cols-5 gap-2 sm:grid-cols-10">
-                    {Array.from({ length: required }, (_, index) => (
-                      <div
-                        key={index}
-                        className={`flex aspect-square items-center justify-center rounded-full border text-xs font-semibold ${
-                          index < stamps
-                            ? "border-gray-900 bg-gray-900 text-white"
-                            : "border-gray-200 bg-white text-gray-300"
-                        }`}
-                      >
-                        {index < stamps ? "✓" : index + 1}
-                      </div>
-                    ))}
-                  </div>
+                    <div className="mt-6 grid grid-cols-5 gap-2 sm:grid-cols-10">
+                      {Array.from(
+                        { length: Math.min(required, 20) },
+                        (_, index) => (
+                          <div
+                            key={index}
+                            className="flex aspect-square items-center justify-center rounded-full border text-xs font-semibold"
+                            style={
+                              index < stamps
+                                ? {
+                                    borderColor: brandColor,
+                                    backgroundColor: brandColor,
+                                    color: "#FFFFFF",
+                                  }
+                                : {
+                                    borderColor: "#E6E8EB",
+                                    backgroundColor: "#FFFFFF",
+                                    color: "#9CA3AF",
+                                  }
+                            }
+                          >
+                            {index < stamps ? "✓" : index + 1}
+                          </div>
+                        )
+                      )}
+                    </div>
 
-                  <div
-                    className={`mt-6 rounded-xl p-4 ${
-                      rewardReady
-                        ? "bg-gray-900 text-white"
-                        : "bg-[#f7f7f5] text-gray-700"
-                    }`}
-                  >
-                    {rewardReady ? (
-                      <>
-                        <p className="font-semibold">
-                          Reward ready to redeem
-                        </p>
-
-                        <p className="mt-1 text-sm opacity-80">
-                          Show this card to the staff to claim:{" "}
-                          {card.reward_name}.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-semibold">
-                          {remaining} more{" "}
-                          {remaining === 1 ? "stamp" : "stamps"} to go
-                        </p>
-
-                        <p className="mt-1 text-sm text-gray-500">
-                          Keep collecting stamps to unlock{" "}
-                          {card.reward_name}.
-                        </p>
-                      </>
+                    {required > 20 && (
+                      <p className="mt-2 text-xs text-[#6D7C8D]">
+                        Showing the first 20 stamp positions.
+                      </p>
                     )}
+
+                    <div
+                      className="mt-6 rounded-2xl p-4"
+                      style={
+                        rewardReady
+                          ? {
+                              backgroundColor: brandColor,
+                              color: "#FFFFFF",
+                            }
+                          : {
+                              backgroundColor: "#F5F4F0",
+                              color: "#1D2D40",
+                            }
+                      }
+                    >
+                      {rewardReady ? (
+                        <>
+                          <p className="font-semibold">
+                            Reward ready to redeem!
+                          </p>
+
+                          <p className="mt-1 text-sm opacity-80">
+                            Show this card to the staff to claim:{" "}
+                            {card.reward_name}.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-semibold">
+                            {remaining} more{" "}
+                            {remaining === 1 ? "stamp" : "stamps"} to go
+                          </p>
+
+                          <p className="mt-1 text-sm text-[#6D7C8D]">
+                            Keep collecting stamps to unlock{" "}
+                            {card.reward_name}.
+                          </p>
+                        </>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCard(card)}
+                      disabled={removingCardId !== null}
+                      className="mt-5 w-full rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isRemoving ? "Removing card..." : "Remove card"}
+                    </button>
+
+                    <p className="mt-3 text-center text-[10px] uppercase tracking-[0.18em] text-[#9CA3AF]">
+                      Powered by FocuusAI
+                    </p>
                   </div>
                 </section>
               );
@@ -290,9 +416,10 @@ export default function MyCardsPage() {
           </div>
         )}
 
-        <p className="mt-10 text-center text-xs text-gray-400">
-          Your digital loyalty cards · Development Version
+        <p className="mt-10 text-center text-xs text-[#9CA3AF]">
+          Your digital loyalty cards
         </p>
+
       </div>
     </main>
   );
