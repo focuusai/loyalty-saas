@@ -44,7 +44,7 @@ export default function RegisterPage() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/login`,
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
           data: {
             business_name: businessName.trim(),
             owner_name: ownerName.trim(),
@@ -81,7 +81,7 @@ export default function RegisterPage() {
       // If email confirmation is enabled, the user
       // must verify their email before logging in.
       setSuccessMessage(
-        "Your account has been created! Please check your email and confirm your address. After confirmation, return here and log in."
+        "Your account has been created! Please check your email and confirm your address. After confirmation, your business will be created automatically."
       );
 
       setPassword("");
